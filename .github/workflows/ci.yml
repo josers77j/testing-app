@@ -1,4 +1,4 @@
-name: Devtools
+name: CI Pipeline
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
 jobs:
   publish:
     if: github.actor!= 'dependabot[bot]'
-    name: Publish graph
+    name: Check PR Quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -29,23 +29,3 @@ jobs:
       - name: Run tests
         run: pnpm run test
 
-      - name: Setup Environment (PR)
-        if: ${{ github.event_name == 'pull_request' }}
-        shell: bash
-        run: |
-          echo "COMMIT_SHA=${{ github.event.pull_request.head.sha }}" >>\${GITHUB_ENV}
-      - name: Setup Environment (Push)
-        if: ${{ github.event_name == 'push' }}
-        shell: bash
-        run: |
-          echo "COMMIT_SHA=\${GITHUB_SHA}" >> \${GITHUB_ENV}
-      - name: Build project
-        run: pnpm run build
-
-      - name: Publish
-        run: PUBLISH_GRAPH=true pnpm run start:prod
-        env:
-          DEVTOOLS_API_KEY: ${{ secrets.DEVTOOLS_API_KEY }}
-          REPOSITORY_NAME: ${{ github.event.repository.name }}
-          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
-          TARGET_SHA: ${{ github.event.pull_request.base.sha }}
