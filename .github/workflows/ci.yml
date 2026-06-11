@@ -35,7 +35,7 @@ jobs:
         run: |
           echo "COMMIT_SHA=\${GITHUB_SHA}" >> \${GITHUB_ENV}
       - name: Publish
-        run: PUBLISH_GRAPH=true pnpm run start
+        run: PUBLISH_GRAPH=true pnpm run start:prod
         env:
           DEVTOOLS_API_KEY: ${{ secrets.DEVTOOLS_API_KEY }}
           REPOSITORY_NAME: ${{ github.event.repository.name }}
